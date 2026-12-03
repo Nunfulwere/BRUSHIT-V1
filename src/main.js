@@ -15,6 +15,7 @@ let zoom = 1;
 let selectedId = "color-1";
 let armedSocket = null;
 let nextId = 3;
+let painterly = { facet: 0.72, bands: 4, variation: 0.055, seed: 7 };
 let connections = [{ from: "color-1", to: "output-1" }];
 let nodes = [
   { id:"color-1", type:"color", title:"Base Color", x:110, y:155, color:"#82bd72" },
@@ -75,13 +76,27 @@ function connectSocket(socket) {
 function applyMaterial() {
   const colorNode=nodes.find(n=>n.type==="color");
   if(colorNode)preview.setColor(colorNode.color);
+  preview.setPainterly(painterly);
 }
 function renderInspector() {
   const n=nodes.find(x=>x.id===selectedId);
   if(!n){inspector.innerHTML='<p class="empty-state">Select a node to tweak its settings.</p>';return;}
-  if(n.type==="color")inspector.innerHTML=`<label>Base color<input type="color" value="${n.color}" id="inspect-color"></label><p class="empty-state">This color node supplies the material's starting color. Painterly controls will join the party in a later milestone.</p>`;
-  else inspector.innerHTML='<p class="empty-state">The output node collects the finished surface shader.</p>';
+  if(n.type==="color") {
+    inspector.innerHTML=`
+      <label>Base color<input type="color" value="${n.color}" id="inspect-color"></label>
+      <div class="inspector-subhead">PAINTERLY FINISH</div>
+      <label>Polygon shading <output id="facet-value">${Math.round(painterly.facet*100)}%</output><input id="facet-control" type="range" min="0" max="1" step="0.01" value="${painterly.facet}"></label>
+      <label>Lighting bands <output id="bands-value">${painterly.bands}</output><input id="bands-control" type="range" min="2" max="8" step="1" value="${painterly.bands}"></label>
+      <label>Color variation <output id="variation-value">${Math.round(painterly.variation*1000)/10}%</output><input id="variation-control" type="range" min="0" max="0.16" step="0.005" value="${painterly.variation}"></label>
+      <label>Variation seed<input id="seed-control" type="number" min="0" max="9999" step="1" value="${painterly.seed}"></label>
+      <p class="empty-state">The face shading and color flecks are anchored to object space, so they stay put while you orbit.</p>`;
+  } else inspector.innerHTML='<p class="empty-state">The output node collects the finished surface shader.</p>';
   $("#inspect-color")?.addEventListener("input",e=>{n.color=e.target.value;const inline=nodesHost.querySelector('[data-id="'+n.id+'"] [data-edit="color"]');if(inline)inline.value=n.color;applyMaterial();});
+  const bindRange=(id,key,valueId,format)=>$("#"+id)?.addEventListener("input",e=>{painterly[key]=Number(e.target.value);const out=$("#"+valueId);if(out)out.textContent=format(painterly[key]);applyMaterial();});
+  bindRange("facet-control","facet","facet-value",v=>Math.round(v*100)+"%");
+  bindRange("bands-control","bands","bands-value",v=>String(v));
+  bindRange("variation-control","variation","variation-value",v=>Math.round(v*1000)/10+"%");
+  $("#seed-control")?.addEventListener("input",e=>{painterly.seed=Math.max(0,Math.min(9999,Number(e.target.value)||0));applyMaterial();});
 }
 function addNode(type) {
   const id=(type==="color"?"color-":"output-")+nextId++;
