@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171b24">
+  <title>BRUSHIT-V1 — Shader Playground</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="brand-mark">B</span><span>BRUSHIT<span class="muted">-V1</span><small>SHADER PLAYGROUND</small></span></a>
+    <div class="top-actions"><button id="add-node" class="primary">＋ Add node</button><button id="save-graph">Save graph</button><button id="load-graph">Load</button><input id="load-file" type="file" accept="application/json" hidden></div>
+  </header>
+  <main class="workspace">
+    <section class="graph-panel panel">
+      <div class="panel-heading"><div><span class="eyebrow">WORKSPACE 01</span><h1>Node graph</h1></div><div class="graph-tools"><button id="zoom-out" aria-label="Zoom out">−</button><button id="zoom-reset">100%</button><button id="zoom-in" aria-label="Zoom in">＋</button></div></div>
+      <div id="graph-viewport" class="graph-viewport">
+        <div id="graph-world" class="graph-world"><svg id="wires" class="wires"></svg><div id="nodes"></div></div>
+      </div>
+      <div class="graph-hint">Drag nodes · Tap an output, then an input to connect · Pinch or use + / − to zoom</div>
+    </section>
+    <aside class="right-column">
+      <section class="preview-panel panel"><div class="panel-heading"><div><span class="eyebrow">LIVE MATERIAL</span><h2>Preview sphere</h2></div><span class="live-dot">LIVE</span></div><div id="preview" class="preview-canvas"><div class="preview-loading">Preparing the little planet…</div></div><div class="preview-footer"><span>Drag to orbit · Pinch to zoom</span><button id="reset-camera">Reset view</button></div></section>
+      <section class="inspector panel"><div class="panel-heading"><div><span class="eyebrow">NODE DETAILS</span><h2>Inspector</h2></div></div><div id="inspector-content" class="inspector-content"><p class="empty-state">Select a node to tweak its settings.</p></div></section>
+      <section class="panel mini-help"><strong>Little tip</strong><p>Start with the Base Color node. Change its color and watch the preview update.</p></section>
+    </aside>
+  </main>
+  <div id="node-menu" class="node-menu" hidden></div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
