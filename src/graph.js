@@ -40,7 +40,13 @@ export function validateGraph(data) {
     if (!result.ok) throw new Error("Invalid connection: " + result.reason);
     checked = result.connections;
   }
-  return { format: FORMAT, version: VERSION, nodes: data.nodes, connections: checked };
+  const painterly = data.painterly || { facet: 0.72, bands: 4, variation: 0.055, seed: 7 };
+  if (![painterly.facet, painterly.bands, painterly.variation, painterly.seed].every(Number.isFinite)
+    || painterly.facet < 0 || painterly.facet > 1
+    || painterly.bands < 2 || painterly.bands > 8
+    || painterly.variation < 0 || painterly.variation > 0.16
+    || painterly.seed < 0 || painterly.seed > 9999) throw new Error("Invalid painterly settings.");
+  return { format: FORMAT, version: VERSION, nodes: data.nodes, connections: checked, painterly };
 }
 
 export function serializeGraph(nodes, connections) {
