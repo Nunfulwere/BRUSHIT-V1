@@ -1,4 +1,5 @@
 import { createPreview } from "./preview.js";
+import { connectNodes, parseGraph, serializeGraph } from "./graph.js";
 
 const $ = (selector) => document.querySelector(selector);
 const graphViewport = $("#graph-viewport");
@@ -68,7 +69,7 @@ function drawWires() {
 function connectSocket(socket) {
   const info={node:socket.dataset.node,direction:socket.dataset.direction};
   if(!armedSocket){if(info.direction!=="output")return;armedSocket=info;socket.classList.add("armed");return;}
-  if(info.direction==="input" && info.node!==armedSocket.node){connections=connections.filter(c=>c.to!==info.node);connections.push({from:armedSocket.node,to:info.node});}
+  if(info.direction==="input" && info.node!==armedSocket.node){const result=connectNodes(nodes,connections,{...armedSocket,socket:"color"},{...info,socket:"surface"});if(result.ok)connections=result.connections;else console.info("BRUSHIT:",result.reason);}
   armedSocket=null;render();applyMaterial();
 }
 function applyMaterial() {
@@ -95,14 +96,13 @@ $("#zoom-out").addEventListener("click",()=>{zoom=Math.max(.55,zoom-.1);render()
 $("#zoom-reset").addEventListener("click",()=>{zoom=1;render();});
 $("#reset-camera").addEventListener("click",()=>preview.reset());
 $("#save-graph").addEventListener("click",()=>{
-  const data={format:"brushit-graph",version:1,nodes,connections};
-  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const blob=new Blob([serializeGraph(nodes,connections)],{type:"application/json"});
   const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="my-brushit-graph.json";a.click();URL.revokeObjectURL(url);
 });
 $("#load-graph").addEventListener("click",()=>$("#load-file").click());
 $("#load-file").addEventListener("change",async e=>{
   const file=e.target.files[0];if(!file)return;
-  try{const data=JSON.parse(await file.text());if(data.format!=="brushit-graph"||!Array.isArray(data.nodes)||!Array.isArray(data.connections))throw new Error("That doesn't look like a BRUSHIT graph.");nodes=data.nodes;connections=data.connections;selectedId=nodes[0]?.id;nextId=nodes.length+2;render();applyMaterial();}
+  try{const data=parseGraph(await file.text());if(data.format!=="brushit-graph"||!Array.isArray(data.nodes)||!Array.isArray(data.connections))throw new Error("That doesn't look like a BRUSHIT graph.");nodes=data.nodes;connections=data.connections;selectedId=nodes[0]?.id;nextId=nodes.length+2;render();applyMaterial();}
   catch(error){alert(error.message);}e.target.value="";
 });
 
