@@ -111,13 +111,13 @@ $("#zoom-out").addEventListener("click",()=>{zoom=Math.max(.55,zoom-.1);render()
 $("#zoom-reset").addEventListener("click",()=>{zoom=1;render();});
 $("#reset-camera").addEventListener("click",()=>preview.reset());
 $("#save-graph").addEventListener("click",()=>{
-  const blob=new Blob([serializeGraph(nodes,connections)],{type:"application/json"});
+  const blob=new Blob([serializeGraph(nodes,connections,painterly)],{type:"application/json"});
   const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="my-brushit-graph.json";a.click();URL.revokeObjectURL(url);
 });
 $("#load-graph").addEventListener("click",()=>$("#load-file").click());
 $("#load-file").addEventListener("change",async e=>{
   const file=e.target.files[0];if(!file)return;
-  try{const data=parseGraph(await file.text());if(data.format!=="brushit-graph"||!Array.isArray(data.nodes)||!Array.isArray(data.connections))throw new Error("That doesn't look like a BRUSHIT graph.");nodes=data.nodes;connections=data.connections;selectedId=nodes[0]?.id;nextId=nodes.length+2;render();applyMaterial();}
+  try{const data=parseGraph(await file.text());if(data.format!=="brushit-graph"||!Array.isArray(data.nodes)||!Array.isArray(data.connections))throw new Error("That doesn't look like a BRUSHIT graph.");nodes=data.nodes;connections=data.connections;painterly=data.painterly;selectedId=nodes[0]?.id;nextId=nodes.length+2;render();applyMaterial();}
   catch(error){alert(error.message);}e.target.value="";
 });
 
